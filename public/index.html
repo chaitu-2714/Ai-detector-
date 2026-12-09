@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verity — AI text detector</title>
+<meta name="description" content="Estimate how likely a piece of writing is AI-generated. Runs in your browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/styles.css?v=1">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="dot"></span>Verity</a>
+    <nav class="nav-links" id="nav-links"></nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <h1>How much of this text reads as machine-written?</h1>
+    <p class="lead">Verity scores writing on the surface signals that differ on average between human and generated prose: sentence rhythm, stock phrasing, connective density, vocabulary register. The weights are fitted on a labelled corpus and the accuracy is published, not promised. Analysis runs in your browser — nothing is uploaded unless you choose to save a report.</p>
+  </section>
+
+  <section class="card">
+    <div class="row between" style="margin-bottom:14px">
+      <h2 style="margin:0">Check a text</h2>
+      <div class="samples" id="samples">
+        <button data-sample="ai">Try AI-style sample</button>
+        <button data-sample="human">Try human sample</button>
+        <button data-sample="academic">Try academic sample</button>
+      </div>
+    </div>
+    <textarea id="text" spellcheck="false" placeholder="Paste at least a paragraph. Scores become usable from about 100 words; 250+ words is better."></textarea>
+    <div class="row between" style="margin-top:14px">
+      <span class="small muted" id="count">0 words · 0 characters</span>
+      <div class="row">
+        <button class="btn ghost" id="clear">Clear</button>
+        <button class="btn primary" id="analyze">Analyse text</button>
+      </div>
+    </div>
+    <p class="err" id="err" style="margin:8px 0 0"></p>
+  </section>
+
+  <section id="results" hidden></section>
+
+  <section class="card">
+    <h2>What the score means — and what it does not</h2>
+    <div class="grid cols-3" style="margin-top:6px">
+      <div>
+        <h3>It is a screen, not a verdict</h3>
+        <p class="small muted">The number is an estimate of how closely the text matches the statistical profile of generated prose. It cannot identify an author, a model, or intent, and it should never be the sole basis for an accusation or a grade.</p>
+      </div>
+      <div>
+        <h3>Who gets false positives</h3>
+        <p class="small muted">Formal academic writing, translated text, and writing by non-native English speakers all read as more machine-like. Short texts, lists and poetry score unreliably. Treat a high score as a reason to look closer, not a finding.</p>
+      </div>
+      <div>
+        <h3>How this engine works</h3>
+        <p class="small muted">Ten measurable properties of the text are combined by a logistic regression fitted on 35,584 labelled documents. On 301 held-out documents it scores AUC 0.93 — at the strict threshold it catches 72% of AI text while flagging 10% of human text. The full evaluation is in the project README.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="container" id="foot"></div>
+</footer>
+
+<script src="/common.js?v=1"></script>
+<script src="/assets/detector.js?v=1"></script>
+<script src="/app.js?v=1"></script>
+</body>
+</html>

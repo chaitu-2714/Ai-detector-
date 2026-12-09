@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your reports — Verity</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/styles.css?v=1">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="dot"></span>Verity</a>
+    <nav class="nav-links" id="nav-links"></nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero" style="padding-bottom:10px">
+    <div class="row between">
+      <div>
+        <h1 style="margin-bottom:4px">Your reports</h1>
+        <p class="lead" style="margin:0">Every saved check keeps the text, the score at the time, and the signals behind it.</p>
+      </div>
+      <a class="btn primary" href="/">New check</a>
+    </div>
+  </section>
+
+  <section class="card" id="list-card">
+    <div id="list"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section id="detail" hidden></section>
+</main>
+
+<footer class="site">
+  <div class="container" id="foot"></div>
+</footer>
+
+<script src="/common.js?v=1"></script>
+<script src="/dashboard.js?v=1"></script>
+</body>
+</html>

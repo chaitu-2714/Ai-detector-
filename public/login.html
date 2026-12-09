@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Verity</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/styles.css?v=1">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="dot"></span>Verity</a>
+    <nav class="nav-links" id="nav-links"></nav>
+  </div>
+</header>
+
+<main class="container">
+  <div class="auth-wrap">
+    <div class="card">
+      <div class="tabs">
+        <button id="tab-login" class="on">Sign in</button>
+        <button id="tab-signup">Create account</button>
+      </div>
+      <form id="form" novalidate>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="email" autocomplete="email" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="password" autocomplete="current-password" required minlength="8">
+        </label>
+        <p class="err" id="err"></p>
+        <button class="btn primary" id="submit" type="submit" style="width:100%">Sign in</button>
+      </form>
+      <p class="small muted" style="margin:14px 0 0" id="hint">Reports you save are visible only to you. Passwords are hashed with scrypt; we never store them in plain text.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="container" id="foot"></div>
+</footer>
+
+<script src="/common.js?v=1"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  let mode = location.pathname === '/signup' ? 'signup' : 'login';
+
+  V.footer($('#foot'));
+  V.nav();
+
+  function paint() {
+    const isSignup = mode === 'signup';
+    $('#tab-login').classList.toggle('on', !isSignup);
+    $('#tab-signup').classList.toggle('on', isSignup);
+    $('#submit').textContent = isSignup ? 'Create account' : 'Sign in';
+    $('#password').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+    $('#hint').textContent = isSignup
+      ? 'Use at least 8 characters. The first account created on a fresh install becomes the admin.'
+      : 'Reports you save are visible only to you. Passwords are hashed with scrypt.';
+    history.replaceState(null, '', isSignup ? '/signup' : '/login');
+  }
+
+  $('#tab-login').addEventListener('click', () => { mode = 'login'; $('#err').textContent = ''; paint(); });
+  $('#tab-signup').addEventListener('click', () => { mode = 'signup'; $('#err').textContent = ''; paint(); });
+  paint();
+
+  $('#form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('#submit');
+    const err = $('#err');
+    err.textContent = '';
+    const email = $('#email').value.trim();
+    const password = $('#password').value;
+    if (!email || !password) { err.textContent = 'Email and password are both required.'; return; }
+    btn.disabled = true;
+    btn.textContent = mode === 'signup' ? 'Creating…' : 'Signing in…';
+    try {
+      await V.api(mode === 'signup' ? '/api/signup' : '/api/login', { method: 'POST', body: { email, password } });
+      location.href = '/dashboard';
+    } catch (ex) {
+      err.textContent = ex.message;
+      btn.disabled = false;
+      paint();
+    }
+  });
+})();
+</script>
+</body>
+</html>

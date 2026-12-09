@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: verity
+    runtime: node
+    plan: starter          # persistent disks need a paid plan
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATA_FILE
+        value: /var/data/app.json
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ADMIN_EMAIL
+        sync: false        # set this in the Render dashboard
+    disk:
+      name: verity-data
+      mountPath: /var/data
+      sizeGB: 1

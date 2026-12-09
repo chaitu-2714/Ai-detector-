@@ -1,0 +1,17 @@
+{
+  "name": "verity-ai-text-detector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Heuristic AI-text detector with accounts, saved reports and an admin view. Zero runtime dependencies.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/",
+    "calibrate": "node test/calibrate.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}
