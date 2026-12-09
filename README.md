@@ -136,6 +136,13 @@ model against the bundled 301-document fixture, so a future change that damages 
 
 ## Deploying
 
+### Vercel
+
+The included `vercel.json` routes requests through a serverless function. Vercel's filesystem is
+ephemeral, so the JSON store uses `/tmp` there; accounts and reports are not guaranteed to persist
+across function instances or deployments. Use a persistent database for production data, or deploy
+with Render/Docker/a VPS for the included file-based store.
+
 ### Render (recommended)
 
 `render.yaml` is a ready blueprint. Two things to know:

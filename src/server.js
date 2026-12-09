@@ -21,7 +21,9 @@ const VERSION = '1.0.0';
 const BUILD_TIME = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 
 const PORT = Number(process.env.PORT || 3000);
-const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, '..', 'data', 'app.json');
+const DATA_FILE = process.env.DATA_FILE || (process.env.VERCEL
+  ? path.join('/tmp', 'verity-data', 'app.json')
+  : path.join(__dirname, '..', 'data', 'app.json'));
 const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const COOKIE = 'verity_session';
@@ -358,26 +360,30 @@ function defaultTitle(text) {
   return first || 'Untitled check';
 }
 
-const server = http.createServer((req, res) => {
+function requestHandler(req, res) {
   handle(req, res).catch((err) => {
     const status = err.status || 500;
     if (status >= 500) console.error('[server] %s %s -> %s', req.method, req.url, err.stack || err.message);
     if (!res.headersSent) fail(res, status, status >= 500 ? 'Server error.' : err.message);
   });
-});
+}
 
-server.listen(PORT, () => {
-  console.log('Verity v%s listening on http://localhost:%s', VERSION, PORT);
-  console.log('data file: %s', DATA_FILE);
-  console.log('admin email: %s', ADMIN_EMAIL || '(first account to sign up becomes admin)');
-});
+const server = http.createServer(requestHandler);
 
 function shutdown() {
   try { store.flush(); } catch (e) { console.error(e.message); }
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 2000).unref();
 }
-process.on('SIGTERM', shutdown);
-process.on('SIGINT', shutdown);
 
-module.exports = { server, store };
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log('Verity v%s listening on http://localhost:%s', VERSION, PORT);
+    console.log('data file: %s', DATA_FILE);
+    console.log('admin email: %s', ADMIN_EMAIL || '(first account to sign up becomes admin)');
+  });
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
+}
+
+module.exports = { server, store, handler: requestHandler };
